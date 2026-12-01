@@ -1,5 +1,7 @@
 # GitHub Pages deployment
 
+**Status:** deployed through GitHub Actions from `main`.
+
 This project is configured for the verified repository `ridhopangestu315-ux/aryakaNetwork`.
 The production base path is `/aryakaNetwork/`, so the expected site URL is:
 
@@ -14,7 +16,9 @@ Routing uses `HashRouter`, making direct page URLs and refreshes safe on static 
 3. Set **Source** to **GitHub Actions**.
 4. Open the **Actions** tab and wait for “Deploy to GitHub Pages” to succeed.
 
-Every later push to `main` redeploys automatically. The workflow can also be started manually from the Actions tab.
+Every later push to `main` redeploys automatically. The workflow can also be started manually from the Actions tab. Check its status in the repository's **Actions** tab by opening **Deploy to GitHub Pages**.
+
+The workflow builds with `npm ci` and `npm run build`, uploads only `dist/`, then publishes the generated artifact. `public/.nojekyll` is included in the build output to keep Jekyll from processing static files.
 
 ## Custom domain or user Pages site
 
