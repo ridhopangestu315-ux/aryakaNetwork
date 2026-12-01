@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import React from 'react';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -15,37 +15,10 @@ import { AdminPage } from './pages/AdminPage';
 import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
 
-/**
- * Supports legacy hash routes from the original site (e.g. #/cek-area, #/daftar, #/admin)
- * so any bookmarked links continue to work without breaking.
- */
-const LegacyHashSync: React.FC = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    const handleHash = () => {
-      const hash = window.location.hash;
-      if (hash.startsWith('#/')) {
-        const target = hash.slice(1);
-        if (target && target !== location.pathname) {
-          navigate(target, { replace: true });
-        }
-      }
-    };
-    handleHash();
-    window.addEventListener('hashchange', handleHash);
-    return () => window.removeEventListener('hashchange', handleHash);
-  }, [navigate, location.pathname]);
-
-  return null;
-};
-
 export function App() {
   return (
     <AppProvider>
-      <BrowserRouter>
-        <LegacyHashSync />
+      <HashRouter>
         <div className="min-h-screen flex flex-col bg-white text-navy overflow-x-clip">
           <Header />
           <div className="flex-1">
@@ -66,7 +39,7 @@ export function App() {
           <Footer />
           <FloatingWidgets />
         </div>
-      </BrowserRouter>
+      </HashRouter>
     </AppProvider>
   );
 }

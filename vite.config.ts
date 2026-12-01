@@ -6,10 +6,12 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig(async ({ mode }) => {
   const plugins = [react(), tailwindcss()];
   try {
-    // @ts-ignore
+    // @ts-expect-error This optional local authoring helper has no type declaration.
     const m = await import('./.vite-source-tags.js');
     plugins.push(m.sourceTags());
-  } catch {}
+  } catch {
+    // The helper is not required for production builds or GitHub Pages.
+  }
 
   const env = loadEnv(mode, process.cwd(), ['VITE_', 'NEXT_PUBLIC_']);
   const processEnvDefines: Record<string, string> = {};
@@ -18,6 +20,9 @@ export default defineConfig(async ({ mode }) => {
   }
 
   return {
+    // Override with VITE_BASE_PATH for a user/organization Pages site or custom domain.
+    // The verified GitHub remote is ridhopangestu315-ux/aryakaNetwork.
+    base: mode === 'production' ? process.env.VITE_BASE_PATH || '/aryakaNetwork/' : '/',
     plugins,
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     define: processEnvDefines,
