@@ -1,3 +1,4 @@
+import officialLogo from '../assets/images/brand/aryaka-logo.png';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -701,7 +702,7 @@ export const AdminPage: React.FC = () => {
     { key: 'logo', label: 'Pengaturan Logo' },
   ];
 
-  const previewLogoSrc = pendingLogoUrl || brandLogo;
+  const previewLogoSrc = pendingLogoUrl || brandLogo || officialLogo;
 
   return (
     <section className="py-8 sm:py-12 px-4 sm:px-6 bg-slate-50 min-h-[80vh]">
@@ -2434,18 +2435,14 @@ export const AdminPage: React.FC = () => {
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-4">
               <div className="space-y-1">
                 <p className="text-xs font-bold text-slate-500 uppercase">Preview Logo Aktif</p>
-                <div className="w-16 h-16 rounded-2xl border border-slate-300 bg-white flex items-center justify-center overflow-hidden p-1">
-                  {previewLogoSrc ? (
-                    <img
-                      src={previewLogoSrc}
-                      alt="Preview Logo"
-                      className="max-w-full max-h-full object-contain"
-                    />
-                  ) : (
-                    <span className="w-12 h-12 rounded-xl bg-navy text-white font-extrabold text-sm flex items-center justify-center">
-                      AN
-                    </span>
-                  )}
+                <div className="w-32 max-w-full rounded-lg border border-slate-300 bg-white p-1">
+                  <img
+                    src={previewLogoSrc}
+                    alt="Preview Logo"
+                    width={1600}
+                    height={533}
+                    className="aspect-[1600/533] w-full object-contain"
+                  />
                 </div>
               </div>
               <div className="text-xs text-slate-600 space-y-1">
