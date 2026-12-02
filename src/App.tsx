@@ -3,7 +3,6 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { FloatingWidgets } from './components/FloatingWidgets';
 import { HomePage } from './pages/HomePage';
 import { CekAreaPage } from './pages/CekAreaPage';
 import { CekPerangkatPage } from './pages/CekPerangkatPage';
@@ -37,7 +36,6 @@ export function App() {
             </Routes>
           </div>
           <Footer />
-          <FloatingWidgets />
         </div>
       </HashRouter>
     </AppProvider>
