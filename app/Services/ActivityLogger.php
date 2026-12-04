@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\ActivityLog;
+use App\Models\LogAktivitas;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -13,18 +13,22 @@ class ActivityLogger
         return now('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H:i') . ' WIB';
     }
 
-    public static function record(string $actionText, ?string $actor = null): ActivityLog
+    public static function record(string $actionText, ?string $actor = null, string $jenis = 'umum', array $metadata = []): LogAktivitas
     {
         $user = Auth::user();
         $timeStr = self::formatNowWib();
-        $actorName = $actor ?: ($user?->email ?? $user?->username ?? 'Admin');
+        $actorName = $actor ?: ($user?->email ?? $user?->nama_pengguna ?? 'Admin');
 
-        return ActivityLog::create([
-            'log_code' => 'LOG-' . now()->timestamp . '-' . Str::lower(Str::random(4)),
-            'user_id' => $user?->id,
-            'actor' => $actorName,
-            'action' => "{$actionText} - {$timeStr}",
-            'time_label' => $timeStr,
+        return LogAktivitas::create([
+            'kode_log' => 'LOG-' . now()->timestamp . '-' . Str::lower(Str::random(4)),
+            'pengguna_id' => $user?->id,
+            'pelaku' => $actorName,
+            'jenis_aktivitas' => $jenis,
+            'deskripsi_aktivitas' => "{$actionText} - {$timeStr}",
+            'waktu_label' => $timeStr,
+            'alamat_ip' => request()?->ip(),
+            'user_agent' => request()?->userAgent(),
+            'metadata' => empty($metadata) ? null : $metadata,
         ]);
     }
 }

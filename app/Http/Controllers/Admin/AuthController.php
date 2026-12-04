@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Pengguna;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,19 +32,19 @@ class AuthController extends Controller
 
         $identifier = mb_strtolower(trim($validated['login']));
 
-        $user = User::whereRaw('LOWER(email) = ?', [$identifier])
-            ->orWhereRaw('LOWER(username) = ?', [$identifier])
+        $pengguna = Pengguna::whereRaw('LOWER(email) = ?', [$identifier])
+            ->orWhereRaw('LOWER(nama_pengguna) = ?', [$identifier])
             ->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+        if (! $pengguna || ! Hash::check($validated['password'], $pengguna->kata_sandi)) {
             return back()
                 ->withInput($request->only('login'))
                 ->withErrors(['login' => 'Email / Username atau Password salah.']);
         }
 
-        Auth::login($user, $request->boolean('remember'));
+        Auth::login($pengguna, $request->boolean('remember'));
         $request->session()->regenerate();
-        ActivityLogger::record('Login ke Dashboard Admin', $user->email);
+        ActivityLogger::record('Login ke Dashboard Admin', $pengguna->email, 'autentikasi');
 
         return redirect()->intended(route('admin.index'));
     }

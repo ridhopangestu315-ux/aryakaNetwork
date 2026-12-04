@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Layanan Kami — aryaka network')
 
@@ -35,11 +35,11 @@
  <div class="grid gap-6 md:grid-cols-2">
  @foreach($portfolios as $idx => $item)
  @php
- $href = 'https://wa.me/' . $waDaftar . '?text=' . rawurlencode("Halo Admin aryaka network, saya ingin konsultasi {$item->title}.");
+ $href = 'https://wa.me/' . $waDaftar . '?text=' . rawurlencode("Halo Admin aryaka network, saya ingin konsultasi {$item->judul}.");
  @endphp
  <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
- @if($item->photo_url)
- <img src="{{ $item->photo_url }}" alt="{{ $item->title }}" loading="lazy" class="h-52 w-full object-cover" />
+ @if($item->gambar_url)
+ <img src="{{ $item->gambar_url }}" alt="{{ $item->judul }}" loading="lazy" class="h-52 w-full object-cover" />
  @endif
  <div class="p-7">
  <div class="flex items-start justify-between gap-4">
@@ -59,11 +59,11 @@
  @endswitch
  </span>
  <span class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold tracking-wide text-slate-600 uppercase">
- {{ $item->tag }}
+ {{ $item->kategori_tag }}
  </span>
  </div>
- <h3 class="mt-5 text-xl font-extrabold text-navy ">{{ $item->title }}</h3>
- <p class="mt-3 text-sm leading-relaxed text-slate-600 ">{{ $item->desc }}</p>
+ <h3 class="mt-5 text-xl font-extrabold text-navy ">{{ $item->judul }}</h3>
+ <p class="mt-3 text-sm leading-relaxed text-slate-600 ">{{ $item->deskripsi }}</p>
  <a href="{{ $href }}" target="_blank" rel="noreferrer"
  class="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand-blue hover:text-brand-blue-dark">
  <span>Konsultasikan kebutuhan</span>

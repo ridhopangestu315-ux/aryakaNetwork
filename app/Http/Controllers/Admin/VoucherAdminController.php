@@ -20,16 +20,22 @@ class VoucherAdminController extends Controller
         ]);
 
         $code = strtoupper(trim($validated['code']));
+        preg_match('/(\d+)/', $validated['discount'], $m);
+        $nilai = isset($m[1]) ? ((int) $m[1] * 1000) : 0;
+
         Voucher::updateOrCreate(
-            ['code' => $code],
+            ['kode_voucher' => $code],
             [
-                'discount' => trim($validated['discount']),
-                'expiry' => trim((string) ($validated['expiry'] ?? '')),
-                'status' => $validated['status'],
+                'deskripsi' => trim($validated['discount']),
+                'jenis_diskon' => 'nominal',
+                'nilai_diskon' => $nilai,
+                'berlaku_label' => trim((string) ($validated['expiry'] ?? '')),
+                'status_label' => $validated['status'],
+                'status_aktif' => $validated['status'] === 'aktif',
             ]
         );
 
-        ActivityLogger::record("Membuat kode voucher {$code} ({$validated['discount']})");
+        ActivityLogger::record("Membuat kode voucher {$code} ({$validated['discount']})", null, 'voucher');
 
         return redirect()
             ->route('admin.index', ['tab' => $validated['return_tab'] ?? 'voucher'])
@@ -38,20 +44,23 @@ class VoucherAdminController extends Controller
 
     public function toggle(Request $request, Voucher $voucher)
     {
-        $nextStatus = $voucher->status === 'aktif' ? 'nonaktif' : 'aktif';
-        $voucher->update(['status' => $nextStatus]);
-        ActivityLogger::record("Mengubah status voucher {$voucher->code} menjadi {$nextStatus}");
+        $nextStatus = $voucher->status_label === 'aktif' ? 'nonaktif' : 'aktif';
+        $voucher->update([
+            'status_label' => $nextStatus,
+            'status_aktif' => $nextStatus === 'aktif',
+        ]);
+        ActivityLogger::record("Mengubah status voucher {$voucher->kode_voucher} menjadi {$nextStatus}", null, 'voucher');
 
         return redirect()
             ->route('admin.index', ['tab' => $request->input('return_tab', 'voucher')])
-            ->with('admin_alert', "Status voucher {$voucher->code} diperbarui menjadi {$nextStatus}.");
+            ->with('admin_alert', "Status voucher {$voucher->kode_voucher} diperbarui menjadi {$nextStatus}.");
     }
 
     public function destroy(Request $request, Voucher $voucher)
     {
-        $code = $voucher->code;
+        $code = $voucher->kode_voucher;
         $voucher->delete();
-        ActivityLogger::record("Menghapus voucher {$code}");
+        ActivityLogger::record("Menghapus voucher {$code}", null, 'voucher');
 
         return redirect()
             ->route('admin.index', ['tab' => $request->input('return_tab', 'voucher')])

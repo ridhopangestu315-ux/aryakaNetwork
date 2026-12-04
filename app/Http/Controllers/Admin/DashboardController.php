@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\ActivityLog;
-use App\Models\ChatLog;
-use App\Models\Registration;
-use App\Models\User;
+use App\Models\LogAktivitas;
+use App\Models\Pendaftaran;
+use App\Models\Pengguna;
+use App\Models\RiwayatChat;
 use App\Models\Voucher;
 use App\Services\ActivityLogger;
 use App\Services\SiteConfigService;
@@ -22,6 +22,7 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
+        /** @var Pengguna $user */
         $user = Auth::user();
         $isFullAdmin = $user->isFullAdmin();
 
@@ -38,21 +39,21 @@ class DashboardController extends Controller
         $search = trim((string) $request->query('search', ''));
         $statusFilter = (string) $request->query('status', 'ALL');
 
-        $allRegs = Registration::latest('registered_at')->latest('id')->get();
+        $allRegs = Pendaftaran::with('paketLayanan')->latest('terdaftar_pada')->latest('id')->get();
         $now = now('Asia/Jakarta');
         $todayKey = $now->format('Y-m-d');
         $monthKey = $now->format('Y-m');
 
-        $todayCount = $allRegs->filter(fn ($r) => optional($r->registered_at ?? $r->created_at)->timezone('Asia/Jakarta')->format('Y-m-d') === $todayKey)->count();
-        $monthCount = $allRegs->filter(fn ($r) => optional($r->registered_at ?? $r->created_at)->timezone('Asia/Jakarta')->format('Y-m') === $monthKey)->count();
+        $todayCount = $allRegs->filter(fn ($r) => optional($r->terdaftar_pada ?? $r->created_at)->timezone('Asia/Jakarta')->format('Y-m-d') === $todayKey)->count();
+        $monthCount = $allRegs->filter(fn ($r) => optional($r->terdaftar_pada ?? $r->created_at)->timezone('Asia/Jakarta')->format('Y-m') === $monthKey)->count();
 
-        $paketCounts = $allRegs->groupBy('paket')->map->count()->sortDesc();
-        $areaCounts = $allRegs->groupBy('area')->map->count()->sortDesc();
+        $paketCounts = $allRegs->groupBy('paket_label')->map->count()->sortDesc();
+        $areaCounts = $allRegs->groupBy('wilayah')->map->count()->sortDesc();
         $topPaket = $paketCounts->count() ? ($paketCounts->keys()->first() . ' (' . $paketCounts->first() . ')') : '-';
         $topArea = $areaCounts->count() ? ($areaCounts->keys()->first() . ' (' . $areaCounts->first() . ')') : '-';
 
-        $newRegCount = $allRegs->where('status', 'Baru')->count();
-        $unreadChatCount = ChatLog::where('replied', false)->count();
+        $newRegCount = $allRegs->where('status_pendaftaran', 'Baru')->count();
+        $unreadChatCount = RiwayatChat::where('sudah_dibalas', false)->count();
 
         // Chart data
         $periodBuckets = $chartPeriod === 'bulan'
@@ -62,14 +63,14 @@ class DashboardController extends Controller
         $periodCounts = [];
         foreach ($periodBuckets as $idx => $lbl) {
             if ($chartPeriod === 'bulan') {
-                $targetMonth = $idx + 7; // July = 7 ... Dec = 12
+                $targetMonth = $idx + 7;
                 $periodCounts[] = $allRegs->filter(function ($r) use ($targetMonth) {
-                    $d = Carbon::parse($r->registered_at ?? $r->created_at)->timezone('Asia/Jakarta');
+                    $d = Carbon::parse($r->terdaftar_pada ?? $r->created_at)->timezone('Asia/Jakarta');
                     return $d->month === $targetMonth;
                 })->count();
             } else {
                 $periodCounts[] = $allRegs->filter(function ($r) use ($idx) {
-                    $d = Carbon::parse($r->registered_at ?? $r->created_at)->timezone('Asia/Jakarta');
+                    $d = Carbon::parse($r->terdaftar_pada ?? $r->created_at)->timezone('Asia/Jakarta');
                     return min(3, (int) floor(($d->day - 1) / 7)) === $idx;
                 })->count();
             }
@@ -78,28 +79,28 @@ class DashboardController extends Controller
 
         $pakets = $this->siteConfig->getPackages();
         $paketChartItems = $pakets->map(function ($pk) use ($allRegs) {
-            $count = $allRegs->filter(fn ($r) => $r->paket === $pk->form_value || str_contains((string) $r->paket, $pk->name))->count();
-            return ['label' => $pk->name, 'count' => $count];
+            $count = $allRegs->filter(fn ($r) => $r->paket_layanan_id === $pk->id || $r->paket_label === $pk->nilai_formulir || str_contains((string) $r->paket_label, $pk->nama_paket))->count();
+            return ['label' => $pk->nama_paket, 'count' => $count];
         })->all();
         $maxPaketCount = max(1, ...array_map(fn ($x) => $x['count'], $paketChartItems ?: [['count' => 1]]));
 
         // Filtered & paginated registrations
-        $regsQuery = Registration::query()->latest('registered_at')->latest('id');
+        $regsQuery = Pendaftaran::with('paketLayanan')->latest('terdaftar_pada')->latest('id');
         if ($statusFilter !== '' && $statusFilter !== 'ALL') {
-            $regsQuery->where('status', $statusFilter);
+            $regsQuery->where('status_pendaftaran', $statusFilter);
         }
         if ($search !== '') {
             $regsQuery->where(function ($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('hp', 'like', "%{$search}%")
-                  ->orWhere('area', 'like', "%{$search}%")
-                  ->orWhere('paket', 'like', "%{$search}%");
+                $q->where('nama_pelanggan', 'like', "%{$search}%")
+                  ->orWhere('nomor_telepon', 'like', "%{$search}%")
+                  ->orWhere('wilayah', 'like', "%{$search}%")
+                  ->orWhere('paket_label', 'like', "%{$search}%");
             });
         }
         $registrations = $regsQuery->paginate(10)->withQueryString();
 
-        $detailReg = $request->filled('detail') ? Registration::find($request->query('detail')) : null;
-        $editingReg = $request->filled('edit') ? Registration::find($request->query('edit')) : null;
+        $detailReg = $request->filled('detail') ? Pendaftaran::with('paketLayanan')->find($request->query('detail')) : null;
+        $editingReg = $request->filled('edit') ? Pendaftaran::find($request->query('edit')) : null;
 
         return view('admin.dashboard', [
             'activeTab' => $activeTab,
@@ -121,15 +122,15 @@ class DashboardController extends Controller
             'registrations' => $registrations,
             'detailReg' => $detailReg,
             'editingReg' => $editingReg,
-            'chatLogs' => ChatLog::latest('id')->get(),
+            'chatLogs' => RiwayatChat::latest('id')->get(),
             'services' => $this->siteConfig->getServices(),
             'pakets' => $pakets,
             'areas' => $this->siteConfig->getAreas(),
             'portfolios' => $this->siteConfig->getPortfolios(),
             'aiSettings' => $this->siteConfig->getAiSettings(),
             'vouchers' => Voucher::latest('id')->get(),
-            'activityLogs' => ActivityLog::latest('id')->limit(100)->get(),
-            'staffAccounts' => User::where('is_primary_admin', false)->latest('id')->get(),
+            'activityLogs' => LogAktivitas::latest('id')->limit(100)->get(),
+            'staffAccounts' => Pengguna::where('admin_utama', false)->latest('id')->get(),
             'hasCustomLogo' => (bool) $this->siteConfig->getBrandLogoPath(),
         ]);
     }
@@ -138,20 +139,20 @@ class DashboardController extends Controller
     {
         $payload = [
             'exportedAt' => now()->toIso8601String(),
-            'registrations' => Registration::latest('id')->get()->toArray(),
-            'chatLogs' => ChatLog::latest('id')->get()->toArray(),
-            'siteConfig' => $this->siteConfig->getSiteConfig(),
-            'packages' => $this->siteConfig->getPackages()->toArray(),
-            'services' => $this->siteConfig->getServices()->toArray(),
-            'areas' => $this->siteConfig->getAreas()->pluck('name')->toArray(),
-            'portfolios' => $this->siteConfig->getPortfolios()->toArray(),
-            'faqs' => $this->siteConfig->getFaqs()->toArray(),
-            'aiSettings' => $this->siteConfig->getAiSettings(),
-            'vouchers' => Voucher::latest('id')->get()->toArray(),
-            'activityLogs' => ActivityLog::latest('id')->get()->toArray(),
+            'pendaftaran' => Pendaftaran::latest('id')->get()->toArray(),
+            'riwayat_chat' => RiwayatChat::latest('id')->get()->toArray(),
+            'pengaturan_situs' => $this->siteConfig->getSiteConfig(),
+            'paket_layanan' => $this->siteConfig->getPackages()->toArray(),
+            'layanan' => $this->siteConfig->getServices()->toArray(),
+            'wilayah_cakupan' => $this->siteConfig->getAreas()->pluck('nama_wilayah')->toArray(),
+            'portofolio' => $this->siteConfig->getPortfolios()->toArray(),
+            'faq' => $this->siteConfig->getFaqs()->toArray(),
+            'ai_settings' => $this->siteConfig->getAiSettings(),
+            'voucher' => Voucher::latest('id')->get()->toArray(),
+            'log_aktivitas' => LogAktivitas::latest('id')->get()->toArray(),
         ];
 
-        ActivityLogger::record('Mengunduh backup data pendaftar & pengaturan website');
+        ActivityLogger::record('Mengunduh backup data pendaftar & pengaturan website', null, 'backup');
 
         $filename = 'backup-aryaka-network-' . now('Asia/Jakarta')->format('Y-m-d') . '.json';
 

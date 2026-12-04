@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'FAQ — aryaka network')
 
@@ -29,7 +29,7 @@
  :aria-expanded="Boolean(openIdx[{{ $idx }}])"
  class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-navy hover:bg-slate-50 transition cursor-pointer"
  >
- <span>{{ $item->question }}</span>
+ <span>{{ $item->pertanyaan }}</span>
  <svg
  class="w-4 h-4 text-brand-blue shrink-0 transition-transform duration-200"
  :class="{ 'rotate-180': openIdx[{{ $idx }}] }"
@@ -43,7 +43,7 @@
  x-cloak
  class="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3"
  >
- {{ $item->answer }}
+ {{ $item->jawaban }}
  </div>
  </div>
  @endforeach

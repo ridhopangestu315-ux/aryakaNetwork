@@ -1,10 +1,10 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Pendaftaran Pelanggan Baru — aryaka network')
 
 @section('content')
 @php
- $paketOptions = $pakets->pluck('form_value')->all();
+ $paketOptions = $pakets->pluck('nilai_formulir')->all();
  if ($preselectedPaket && !in_array($preselectedPaket, $paketOptions, true)) {
  $paketOptions[] = $preselectedPaket;
  }

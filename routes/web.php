@@ -46,48 +46,48 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
 
     // Full Admin Only Routes
     Route::middleware('full.admin')->group(function () {
-        // Registrations
-        Route::patch('/registrations/{registration}/status', [RegistrationAdminController::class, 'updateStatus'])->name('registrations.status');
-        Route::put('/registrations/{registration}', [RegistrationAdminController::class, 'update'])->name('registrations.update');
-        Route::delete('/registrations/{registration}', [RegistrationAdminController::class, 'destroy'])->name('registrations.destroy');
+        // Pendaftaran
+        Route::patch('/registrations/{pendaftaran}/status', [RegistrationAdminController::class, 'updateStatus'])->name('registrations.status');
+        Route::put('/registrations/{pendaftaran}', [RegistrationAdminController::class, 'update'])->name('registrations.update');
+        Route::delete('/registrations/{pendaftaran}', [RegistrationAdminController::class, 'destroy'])->name('registrations.destroy');
 
-        // Chat Logs
+        // Riwayat Chat
         Route::post('/chats', [ChatAdminController::class, 'store'])->name('chats.store');
-        Route::post('/chats/{chatLog}/reply', [ChatAdminController::class, 'reply'])->name('chats.reply');
-        Route::patch('/chats/{chatLog}/toggle', [ChatAdminController::class, 'toggleReplied'])->name('chats.toggle');
+        Route::post('/chats/{riwayatChat}/reply', [ChatAdminController::class, 'reply'])->name('chats.reply');
+        Route::patch('/chats/{riwayatChat}/toggle', [ChatAdminController::class, 'toggleReplied'])->name('chats.toggle');
         Route::delete('/chats', [ChatAdminController::class, 'clear'])->name('chats.clear');
 
-        // Website Content & AI
+        // Konten Website & AI
         Route::put('/website/about-services', [WebsiteAdminController::class, 'updateAboutServices'])->name('website.about-services');
         Route::post('/website/services', [WebsiteAdminController::class, 'addService'])->name('website.services.store');
-        Route::delete('/website/services/{service}', [WebsiteAdminController::class, 'deleteService'])->name('website.services.destroy');
+        Route::delete('/website/services/{layanan}', [WebsiteAdminController::class, 'deleteService'])->name('website.services.destroy');
 
         Route::put('/website/packages', [WebsiteAdminController::class, 'updatePackages'])->name('website.packages.update');
         Route::post('/website/packages', [WebsiteAdminController::class, 'addPackage'])->name('website.packages.store');
-        Route::delete('/website/packages/{package}', [WebsiteAdminController::class, 'deletePackage'])->name('website.packages.destroy');
+        Route::delete('/website/packages/{paketLayanan}', [WebsiteAdminController::class, 'deletePackage'])->name('website.packages.destroy');
 
         Route::post('/website/areas', [WebsiteAdminController::class, 'addArea'])->name('website.areas.store');
-        Route::delete('/website/areas/{coverageArea}', [WebsiteAdminController::class, 'deleteArea'])->name('website.areas.destroy');
+        Route::delete('/website/areas/{wilayahCakupan}', [WebsiteAdminController::class, 'deleteArea'])->name('website.areas.destroy');
 
         Route::put('/website/portfolios', [WebsiteAdminController::class, 'updatePortfolios'])->name('website.portfolios.update');
-        Route::post('/website/portfolios/{portfolio}/photo', [WebsiteAdminController::class, 'uploadPortfolioPhoto'])->name('website.portfolios.photo');
-        Route::delete('/website/portfolios/{portfolio}/photo', [WebsiteAdminController::class, 'deletePortfolioPhoto'])->name('website.portfolios.photo.delete');
+        Route::post('/website/portfolios/{portofolio}/photo', [WebsiteAdminController::class, 'uploadPortfolioPhoto'])->name('website.portfolios.photo');
+        Route::delete('/website/portfolios/{portofolio}/photo', [WebsiteAdminController::class, 'deletePortfolioPhoto'])->name('website.portfolios.photo.delete');
 
         Route::put('/website/contact', [WebsiteAdminController::class, 'updateContact'])->name('website.contact');
         Route::put('/website/ai', [WebsiteAdminController::class, 'updateAi'])->name('website.ai');
         Route::put('/website/promo', [WebsiteAdminController::class, 'updatePromo'])->name('website.promo');
         Route::put('/website/pengumuman', [WebsiteAdminController::class, 'updatePengumuman'])->name('website.pengumuman');
 
-        // Vouchers
+        // Voucher
         Route::post('/vouchers', [VoucherAdminController::class, 'store'])->name('vouchers.store');
         Route::patch('/vouchers/{voucher}/toggle', [VoucherAdminController::class, 'toggle'])->name('vouchers.toggle');
         Route::delete('/vouchers/{voucher}', [VoucherAdminController::class, 'destroy'])->name('vouchers.destroy');
 
-        // Activity Logs, Accounts, Backup, Logo
+        // Log Aktivitas, Pengguna, Backup, Logo
         Route::delete('/logs', [AccountAdminController::class, 'clearLogs'])->name('logs.clear');
         Route::put('/account/primary', [AccountAdminController::class, 'updatePrimary'])->name('account.primary');
         Route::post('/account/staff', [AccountAdminController::class, 'storeStaff'])->name('account.staff.store');
-        Route::delete('/account/staff/{user}', [AccountAdminController::class, 'destroyStaff'])->name('account.staff.destroy');
+        Route::delete('/account/staff/{pengguna}', [AccountAdminController::class, 'destroyStaff'])->name('account.staff.destroy');
         Route::get('/backup', [DashboardController::class, 'backup'])->name('backup');
         Route::post('/logo', [AccountAdminController::class, 'uploadLogo'])->name('logo.upload');
         Route::delete('/logo', [AccountAdminController::class, 'resetLogo'])->name('logo.reset');

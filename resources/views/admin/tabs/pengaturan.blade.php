@@ -1,4 +1,4 @@
-﻿<div class="space-y-6">
+<div class="space-y-6">
  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
  <form method="POST" action="{{ route('admin.account.primary') }}" x-data="{ showOld: false, showNew: false, showConfirm: false }"
  class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
@@ -56,7 +56,7 @@
  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
  <div>
  <span class="font-bold text-navy ">{{ $st->email }}</span>
- <span class="ml-2 px-2 py-0.5 rounded bg-blue-100 text-brand-blue font-bold">{{ $st->role }}</span>
+ <span class="ml-2 px-2 py-0.5 rounded bg-blue-100 text-brand-blue font-bold">{{ $st->peran }}</span>
  </div>
  <form method="POST" action="{{ route('admin.account.staff.destroy', $st) }}">
  @csrf

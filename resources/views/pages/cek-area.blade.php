@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Cek Area / Cek Coverage — aryaka network')
 
@@ -40,8 +40,8 @@
  >
  <option value="">-- Pilih Area Kamu --</option>
  @foreach($areas as $area)
- <option value="{{ $area->name }}" @selected($selectedArea === $area->name)>
- {{ $area->name }}
+ <option value="{{ $area->nama_wilayah }}" @selected($selectedArea === $area->nama_wilayah)>
+ {{ $area->nama_wilayah }}
  </option>
  @endforeach
  </select>

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CoverageArea;
 use App\Models\Voucher;
+use App\Models\WilayahCakupan;
 use App\Services\SiteConfigService;
 use Illuminate\Http\Request;
 
@@ -17,6 +17,7 @@ class PageController extends Controller
     {
         return view('pages.home', [
             'pakets' => $this->siteConfig->getPackages(),
+            'services' => $this->siteConfig->getServices(),
         ]);
     }
 
@@ -31,6 +32,8 @@ class PageController extends Controller
     {
         return view('pages.services', [
             'portfolios' => $this->siteConfig->getPortfolios(),
+            'services' => $this->siteConfig->getServices(),
+            'pakets' => $this->siteConfig->getPackages(),
         ]);
     }
 
@@ -44,7 +47,9 @@ class PageController extends Controller
             if ($selectedArea === '') {
                 $result = ['type' => 'empty'];
             } else {
-                $isCovered = CoverageArea::whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower($selectedArea)])->exists();
+                $isCovered = WilayahCakupan::where('status_aktif', true)
+                    ->whereRaw('LOWER(TRIM(nama_wilayah)) = ?', [mb_strtolower($selectedArea)])
+                    ->exists();
                 $result = [
                     'type' => $isCovered ? 'covered' : 'uncovered',
                     'area' => $selectedArea,
@@ -69,7 +74,7 @@ class PageController extends Controller
     public function info()
     {
         return view('pages.info', [
-            'vouchers' => Voucher::latest()->get(),
+            'vouchers' => Voucher::where('status_aktif', true)->latest('id')->get(),
         ]);
     }
 

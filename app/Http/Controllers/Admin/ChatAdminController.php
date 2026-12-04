@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\ChatLog;
+use App\Models\RiwayatChat;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ChatAdminController extends Controller
 {
@@ -17,53 +18,55 @@ class ChatAdminController extends Controller
             'question' => ['required', 'string', 'max:1500'],
         ]);
 
-        ChatLog::create([
-            'chat_code' => 'CHAT-' . now()->timestamp . random_int(10, 99),
-            'channel' => $validated['channel'],
-            'sender' => trim($validated['sender']),
-            'question' => trim($validated['question']),
-            'answer' => '',
-            'replied' => false,
-            'admin_reply' => null,
-            'waktu' => ActivityLogger::formatNowWib(),
+        RiwayatChat::create([
+            'id_sesi' => 'CHAT-' . now()->timestamp . random_int(10, 99),
+            'pengguna_id' => Auth::id(),
+            'kanal' => $validated['channel'],
+            'jenis_pengirim' => trim($validated['sender']),
+            'pesan' => trim($validated['question']),
+            'jawaban_otomatis' => '',
+            'sudah_dibalas' => false,
+            'balasan_admin' => null,
+            'waktu_label' => ActivityLogger::formatNowWib(),
         ]);
 
-        ActivityLogger::record("Mencatat pesan masuk dari {$validated['sender']}");
+        ActivityLogger::record("Mencatat pesan masuk dari {$validated['sender']}", null, 'chat');
 
         return redirect()
             ->route('admin.index', ['tab' => 'chat'])
             ->with('admin_alert', "Chat baru masuk via {$validated['channel']}: \"{$validated['question']}\"");
     }
 
-    public function reply(Request $request, ChatLog $chatLog)
+    public function reply(Request $request, RiwayatChat $riwayatChat)
     {
         $validated = $request->validate([
             'admin_reply' => ['required', 'string', 'max:1500'],
         ]);
 
-        $chatLog->update([
-            'admin_reply' => trim($validated['admin_reply']),
-            'replied' => true,
+        $riwayatChat->update([
+            'pengguna_id' => Auth::id(),
+            'balasan_admin' => trim($validated['admin_reply']),
+            'sudah_dibalas' => true,
         ]);
 
-        ActivityLogger::record("Membalas chat dari {$chatLog->sender}");
+        ActivityLogger::record("Membalas chat dari {$riwayatChat->jenis_pengirim}", null, 'chat');
 
         return redirect()
             ->route('admin.index', ['tab' => 'chat'])
-            ->with('admin_alert', "Balasan untuk {$chatLog->sender} berhasil disimpan.");
+            ->with('admin_alert', "Balasan untuk {$riwayatChat->jenis_pengirim} berhasil disimpan.");
     }
 
-    public function toggleReplied(ChatLog $chatLog)
+    public function toggleReplied(RiwayatChat $riwayatChat)
     {
-        $chatLog->update(['replied' => ! $chatLog->replied]);
+        $riwayatChat->update(['sudah_dibalas' => ! $riwayatChat->sudah_dibalas]);
 
         return redirect()->route('admin.index', ['tab' => 'chat']);
     }
 
     public function clear()
     {
-        ChatLog::truncate();
-        ActivityLogger::record('Menghapus seluruh riwayat chat pelanggan');
+        RiwayatChat::truncate();
+        ActivityLogger::record('Menghapus seluruh riwayat chat pelanggan', null, 'chat');
 
         return redirect()
             ->route('admin.index', ['tab' => 'chat'])

@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Tentang Kami — aryaka network')
 
@@ -86,8 +86,8 @@
  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
  @endswitch
  </span>
- <h3 class="mt-5 text-lg font-extrabold text-navy ">{{ $service->title }}</h3>
- <p class="mt-3 text-sm leading-relaxed text-slate-600 ">{{ $service->desc }}</p>
+ <h3 class="mt-5 text-lg font-extrabold text-navy ">{{ $service->nama_layanan }}</h3>
+ <p class="mt-3 text-sm leading-relaxed text-slate-600 ">{{ $service->deskripsi }}</p>
  </article>
  @endforeach
  </div>

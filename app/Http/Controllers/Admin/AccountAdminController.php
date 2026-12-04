@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\ActivityLog;
-use App\Models\SiteSetting;
-use App\Models\User;
+use App\Models\LogAktivitas;
+use App\Models\PengaturanSitus;
+use App\Models\Pengguna;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +16,7 @@ class AccountAdminController extends Controller
 {
     public function updatePrimary(Request $request)
     {
-        /** @var User $user */
+        /** @var Pengguna $user */
         $user = Auth::user();
 
         $validated = $request->validate([
@@ -33,13 +33,13 @@ class AccountAdminController extends Controller
 
         if (! $wantsPassChange) {
             $user->update(['email' => $newEmail]);
-            ActivityLogger::record("Memperbarui akun admin menjadi {$newEmail}");
+            ActivityLogger::record("Memperbarui akun admin menjadi {$newEmail}", null, 'pengguna');
             return redirect()
                 ->route('admin.index', ['tab' => 'pengaturan'])
                 ->with('admin_alert', 'Email / Username admin berhasil diperbarui.');
         }
 
-        if (! Hash::check((string) $validated['old_password'], $user->password)) {
+        if (! Hash::check((string) $validated['old_password'], $user->kata_sandi)) {
             return redirect()
                 ->route('admin.index', ['tab' => 'pengaturan'])
                 ->withErrors(['old_password' => 'Password lama salah.']);
@@ -53,10 +53,10 @@ class AccountAdminController extends Controller
 
         $user->update([
             'email' => $newEmail,
-            'password' => Hash::make($validated['new_password']),
+            'kata_sandi' => Hash::make($validated['new_password']),
         ]);
 
-        ActivityLogger::record("Mengubah password admin ({$newEmail})");
+        ActivityLogger::record("Mengubah password admin ({$newEmail})", null, 'pengguna');
 
         Auth::logout();
         $request->session()->invalidate();
@@ -70,38 +70,38 @@ class AccountAdminController extends Controller
     public function storeStaff(Request $request)
     {
         $validated = $request->validate([
-            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:150', 'unique:pengguna,email'],
             'password' => ['required', 'string', 'min:6'],
             'role' => ['required', 'in:Admin Penuh,Hanya Lihat Pendaftar'],
         ]);
 
-        User::create([
-            'name' => explode('@', $validated['email'])[0],
-            'username' => null,
+        Pengguna::create([
+            'nama' => explode('@', $validated['email'])[0],
+            'nama_pengguna' => null,
             'email' => trim($validated['email']),
-            'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
-            'is_primary_admin' => false,
+            'kata_sandi' => Hash::make($validated['password']),
+            'peran' => $validated['role'],
+            'admin_utama' => false,
         ]);
 
-        ActivityLogger::record("Menambah akun staff {$validated['email']} dengan akses \"{$validated['role']}\"");
+        ActivityLogger::record("Menambah akun staff {$validated['email']} dengan akses \"{$validated['role']}\"", null, 'pengguna');
 
         return redirect()
             ->route('admin.index', ['tab' => 'pengaturan'])
             ->with('admin_alert', "Akun staff {$validated['email']} berhasil ditambahkan.");
     }
 
-    public function destroyStaff(User $user)
+    public function destroyStaff(Pengguna $pengguna)
     {
-        if ($user->is_primary_admin || $user->id === Auth::id()) {
+        if ($pengguna->admin_utama || $pengguna->id === Auth::id()) {
             return redirect()
                 ->route('admin.index', ['tab' => 'pengaturan'])
                 ->with('admin_alert', 'Akun admin utama atau akun yang sedang aktif tidak dapat dihapus.');
         }
 
-        $email = $user->email;
-        $user->delete();
-        ActivityLogger::record("Menghapus akun staff {$email}");
+        $email = $pengguna->email;
+        $pengguna->delete();
+        ActivityLogger::record("Menghapus akun staff {$email}", null, 'pengguna');
 
         return redirect()
             ->route('admin.index', ['tab' => 'pengaturan'])
@@ -110,7 +110,7 @@ class AccountAdminController extends Controller
 
     public function clearLogs()
     {
-        ActivityLog::truncate();
+        LogAktivitas::truncate();
 
         return redirect()
             ->route('admin.index', ['tab' => 'log'])
@@ -127,14 +127,14 @@ class AccountAdminController extends Controller
             'logo.max' => 'Ukuran file maksimal 2 MB.',
         ]);
 
-        $oldPath = SiteSetting::where('key', 'brand_logo')->value('value');
+        $oldPath = PengaturanSitus::where('kunci_pengaturan', 'brand_logo')->value('nilai_pengaturan');
         if ($oldPath && ! str_starts_with($oldPath, 'http')) {
             Storage::disk('public')->delete($oldPath);
         }
 
         $path = $request->file('logo')->store('brand', 'public');
-        SiteSetting::setJson('brand_logo', $path);
-        ActivityLogger::record('Memperbarui logo website');
+        PengaturanSitus::setJson('brand_logo', $path, 'tampilan', 'Logo website kustom');
+        ActivityLogger::record('Memperbarui logo website', null, 'logo');
 
         return redirect()
             ->route('admin.index', ['tab' => 'logo'])
@@ -143,13 +143,13 @@ class AccountAdminController extends Controller
 
     public function resetLogo()
     {
-        $oldPath = SiteSetting::where('key', 'brand_logo')->value('value');
+        $oldPath = PengaturanSitus::where('kunci_pengaturan', 'brand_logo')->value('nilai_pengaturan');
         if ($oldPath && ! str_starts_with($oldPath, 'http')) {
             Storage::disk('public')->delete($oldPath);
         }
 
-        SiteSetting::where('key', 'brand_logo')->delete();
-        ActivityLogger::record('Mengembalikan logo website ke default');
+        PengaturanSitus::where('kunci_pengaturan', 'brand_logo')->delete();
+        ActivityLogger::record('Mengembalikan logo website ke default', null, 'logo');
 
         return redirect()
             ->route('admin.index', ['tab' => 'logo'])

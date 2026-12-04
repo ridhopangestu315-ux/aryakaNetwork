@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Dashboard Admin — aryaka network')
 
@@ -52,7 +52,7 @@
  aryaka network — PT ARYAKA LINTAS MEDIA
  </h1>
  <p class="text-xs text-slate-500 mt-0.5">
- Masuk sebagai: {{ auth()->user()->email }} ({{ auth()->user()->role }})
+ Masuk sebagai: {{ auth()->user()->email }} ({{ auth()->user()->peran }})
  </p>
  </div>
  <div class="flex flex-wrap items-center gap-2">

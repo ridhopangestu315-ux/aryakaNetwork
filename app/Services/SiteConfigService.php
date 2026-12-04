@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\CoverageArea;
 use App\Models\Faq;
-use App\Models\Package;
-use App\Models\Portfolio;
-use App\Models\Service;
-use App\Models\SiteSetting;
+use App\Models\Layanan;
+use App\Models\PaketLayanan;
+use App\Models\PengaturanSitus;
+use App\Models\Portofolio;
+use App\Models\WilayahCakupan;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -76,7 +76,7 @@ class SiteConfigService
 
     public function getSiteConfig(): array
     {
-        if (! Schema::hasTable('site_settings')) {
+        if (! Schema::hasTable('pengaturan_situs')) {
             return [
                 'infoBar' => self::DEFAULT_INFO_BAR,
                 'dashboardInfo' => self::DEFAULT_DASHBOARD_INFO,
@@ -87,7 +87,7 @@ class SiteConfigService
             ];
         }
 
-        $settings = SiteSetting::pluck('value', 'key')->all();
+        $settings = PengaturanSitus::pluck('nilai_pengaturan', 'kunci_pengaturan')->all();
 
         $decode = function (string $key, array $default) use ($settings): array {
             if (! isset($settings[$key])) {
@@ -109,19 +109,19 @@ class SiteConfigService
 
     public function getAiSettings(): array
     {
-        if (! Schema::hasTable('site_settings')) {
+        if (! Schema::hasTable('pengaturan_situs')) {
             return self::DEFAULT_AI_SETTINGS;
         }
-        $saved = SiteSetting::getJson('ai_settings', []);
+        $saved = PengaturanSitus::getJson('ai_settings', []);
         return is_array($saved) ? array_merge(self::DEFAULT_AI_SETTINGS, $saved) : self::DEFAULT_AI_SETTINGS;
     }
 
     public function getBrandLogoPath(): ?string
     {
-        if (! Schema::hasTable('site_settings')) {
+        if (! Schema::hasTable('pengaturan_situs')) {
             return null;
         }
-        $val = SiteSetting::where('key', 'brand_logo')->value('value');
+        $val = PengaturanSitus::where('kunci_pengaturan', 'brand_logo')->value('nilai_pengaturan');
         return $val ?: null;
     }
 
@@ -139,26 +139,26 @@ class SiteConfigService
 
     public function getPackages()
     {
-        return Package::orderBy('sort_order')->orderBy('id')->get();
+        return PaketLayanan::where('status_aktif', true)->orderBy('urutan_tampilan')->orderBy('id')->get();
     }
 
     public function getServices()
     {
-        return Service::orderBy('sort_order')->orderBy('id')->get();
+        return Layanan::where('status_aktif', true)->orderBy('urutan_tampilan')->orderBy('id')->get();
     }
 
     public function getAreas()
     {
-        return CoverageArea::orderBy('sort_order')->orderBy('id')->get();
+        return WilayahCakupan::where('status_aktif', true)->orderBy('urutan_tampilan')->orderBy('id')->get();
     }
 
     public function getPortfolios()
     {
-        return Portfolio::orderBy('sort_order')->orderBy('id')->get();
+        return Portofolio::where('status_publikasi', true)->orderBy('urutan_tampilan')->orderBy('id')->get();
     }
 
     public function getFaqs()
     {
-        return Faq::orderBy('sort_order')->orderBy('id')->get();
+        return Faq::where('status_aktif', true)->orderBy('urutan_tampilan')->orderBy('id')->get();
     }
 }

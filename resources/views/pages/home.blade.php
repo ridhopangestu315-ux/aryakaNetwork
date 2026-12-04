@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'aryaka network — PT ARYAKA LINTAS MEDIA')
 
@@ -86,7 +86,7 @@
 
  <div class="grid gap-6 md:grid-cols-3">
  @foreach($pakets as $p)
- @php $featured = (bool) $p->featured; @endphp
+ @php $featured = (bool) $p->unggulan; @endphp
  <article class="flex min-h-72 flex-col justify-between rounded-2xl border p-7 transition hover:-translate-y-1 {{ $featured ? 'border-brand-blue bg-navy text-white shadow-xl shadow-blue-900/20' : 'border-slate-200 bg-white text-navy shadow-sm' }}">
  <div>
  @if($featured)
@@ -95,12 +95,12 @@
  Pilihan populer
  </span>
  @endif
- <h3 class="mt-3 text-xl font-extrabold">{{ $p->name }}</h3>
- <p class="mt-1 {{ $featured ? 'text-blue-200' : 'text-slate-600 ' }}">{{ $p->speed }}</p>
- <p class="mt-3 text-2xl font-extrabold {{ $featured ? 'text-blue-300' : 'text-brand-blue ' }}">{{ $p->price }}</p>
- <p class="mt-3 text-sm font-semibold leading-relaxed {{ $featured ? 'text-slate-200' : 'text-slate-600 ' }}">{{ $p->alat }}</p>
+ <h3 class="mt-3 text-xl font-extrabold">{{ $p->nama_paket }}</h3>
+ <p class="mt-1 {{ $featured ? 'text-blue-200' : 'text-slate-600 ' }}">{{ $p->label_kecepatan }}</p>
+ <p class="mt-3 text-2xl font-extrabold {{ $featured ? 'text-blue-300' : 'text-brand-blue ' }}">{{ $p->label_harga }}</p>
+ <p class="mt-3 text-sm font-semibold leading-relaxed {{ $featured ? 'text-slate-200' : 'text-slate-600 ' }}">{{ $p->perangkat }}</p>
  </div>
- <a href="{{ route('daftar', ['paket' => $p->form_value]) }}"
+ <a href="{{ route('daftar', ['paket' => $p->nilai_formulir]) }}"
  class="mt-7 block w-full rounded-xl bg-brand-blue py-3 text-center font-bold text-white transition hover:bg-brand-blue-dark">
  DAFTAR DISINI
  </a>

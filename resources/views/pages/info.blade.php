@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Informasi Lengkap — aryaka network')
 
@@ -17,7 +17,7 @@
  $instText = ($cfg['dashboardInfo']['installTitle'] ?? 'INFO PEMASANGAN') . ': ' . ($cfg['dashboardInfo']['installBody'] ?? '');
 
  $voucherSummary = $vouchers->count()
- ? $vouchers->map(fn ($v) => "{$v->code} ({$v->discount}) - " . ($v->status === 'aktif' ? 'Aktif' : 'Nonaktif'))->implode(' | ')
+ ? $vouchers->map(fn ($v) => "{$v->kode_voucher} ({$v->deskripsi}) - " . ($v->status_label === 'aktif' ? 'Aktif' : 'Nonaktif'))->implode(' | ')
  : 'Belum ada kode voucher aktif.';
 @endphp
 

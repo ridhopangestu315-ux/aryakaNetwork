@@ -1,4 +1,4 @@
-﻿@php $rTab = $returnTab ?? 'voucher'; @endphp
+@php $rTab = $returnTab ?? 'voucher'; @endphp
 <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
  <h2 class="text-lg font-extrabold text-navy ">Kelola Kode Voucher</h2>
  <form method="POST" action="{{ route('admin.vouchers.store') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -20,9 +20,9 @@
  @forelse($vouchers as $v)
  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
  <div>
- <span class="font-extrabold text-brand-blue ">{{ $v->code }}</span>
- <span class="text-navy font-semibold ml-2">{{ $v->discount }}</span>
- <span class="text-xs text-slate-500 ml-2">Berlaku s/d: {{ $v->expiry ?: '-' }}</span>
+ <span class="font-extrabold text-brand-blue ">{{ $v->kode_voucher }}</span>
+ <span class="text-navy font-semibold ml-2">{{ $v->deskripsi }}</span>
+ <span class="text-xs text-slate-500 ml-2">Berlaku s/d: {{ $v->berlaku_label ?: '-' }}</span>
  </div>
  <div class="flex items-center gap-2">
  <form method="POST" action="{{ route('admin.vouchers.toggle', $v) }}">
@@ -30,7 +30,7 @@
  @method('PATCH')
  <input type="hidden" name="return_tab" value="{{ $rTab }}" />
  <button type="submit" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-navy text-xs font-bold cursor-pointer">
- {{ $v->status === 'aktif' ? 'Aktif' : 'Nonaktif' }}
+ {{ $v->status_label === 'aktif' ? 'Aktif' : 'Nonaktif' }}
  </button>
  </form>
  <form method="POST" action="{{ route('admin.vouchers.destroy', $v) }}">
