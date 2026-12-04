@@ -5,8 +5,6 @@
 @source "../**/*.blade.php";
 @source "../**/*.js";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --color-navy: #0B192C;
@@ -24,11 +22,6 @@
     background-color: #FFFFFF;
   }
 
-  html.dark {
-    color: #F1F5F9;
-    background-color: #071220;
-  }
-
   :focus-visible {
     outline: 3px solid #60A5FA;
     outline-offset: 3px;
@@ -40,11 +33,6 @@
     color: #0B192C;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  html.dark body {
-    background-color: #071220;
-    color: #F1F5F9;
   }
 }
 
@@ -79,10 +67,6 @@
 
 .surface-glow {
   background: radial-gradient(circle at 50% 0%, #e8f2ff 0%, #fff 60%);
-}
-
-html.dark .surface-glow {
-  background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.14) 0%, #071220 60%);
 }
 
 @media (width < 64rem) {
@@ -141,9 +125,6 @@ html.dark .surface-glow {
 .thin-scrollbar::-webkit-scrollbar-thumb {
   background: #CBD5E1;
   border-radius: 9999px;
-}
-html.dark .thin-scrollbar::-webkit-scrollbar-thumb {
-  background: #334155;
 }
 
 @keyframes fadeSlideUp {
