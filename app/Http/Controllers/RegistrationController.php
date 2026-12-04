@@ -21,10 +21,12 @@ class RegistrationController extends Controller
     public function create(Request $request)
     {
         $pakets = $this->siteConfig->getPackages();
+        $areas = $this->siteConfig->getAreas();
         $preselectedPaket = (string) $request->query('paket', old('paket', $pakets->first()?->nilai_formulir ?? 'PAKET LITE - 15 Mbps - Rp 150 Ribu / Bulan'));
 
         return view('pages.daftar', [
             'pakets' => $pakets,
+            'areas' => $areas,
             'preselectedPaket' => $preselectedPaket,
         ]);
     }
@@ -60,7 +62,11 @@ class RegistrationController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:150'],
             'hp' => ['required', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:150'],
             'area' => ['required', 'string', 'max:150'],
+            'kecamatan' => ['nullable', 'string', 'max:100'],
+            'kelurahan' => ['nullable', 'string', 'max:100'],
+            'catatan_pemasangan' => ['nullable', 'string', 'max:500'],
             'paket' => ['required', 'string', 'max:200'],
             'voucher' => ['nullable', 'string', 'max:50'],
             'lat' => ['nullable', 'numeric', 'between:-90,90'],
@@ -131,9 +137,13 @@ class RegistrationController extends Controller
             return Pendaftaran::create([
                 'nomor_pendaftaran' => $nomor,
                 'nama_pelanggan' => trim($validated['nama']),
+                'email' => filled($validated['email'] ?? null) ? trim($validated['email']) : null,
                 'nomor_telepon' => trim($validated['hp']),
                 'paket_layanan_id' => $matchedPaket->id,
                 'wilayah' => trim($validated['area']),
+                'kecamatan' => filled($validated['kecamatan'] ?? null) ? trim($validated['kecamatan']) : trim($validated['area']),
+                'kelurahan' => filled($validated['kelurahan'] ?? null) ? trim($validated['kelurahan']) : null,
+                'catatan_pemasangan' => filled($validated['catatan_pemasangan'] ?? null) ? trim($validated['catatan_pemasangan']) : null,
                 'paket_label' => $paketLabel,
                 'harga_paket_snapshot' => $matchedPaket->harga_bulanan,
                 'kode_voucher' => $validVoucher?->kode_voucher,

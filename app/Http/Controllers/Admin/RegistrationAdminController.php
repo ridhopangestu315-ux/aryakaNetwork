@@ -15,7 +15,8 @@ class RegistrationAdminController extends Controller
     public function updateStatus(Request $request, Pendaftaran $pendaftaran)
     {
         $validated = $request->validate([
-            'status' => ['required', 'in:Baru,Sudah Dihubungi,Sudah Pasang,Batal'],
+            'status' => ['required', 'in:Baru,Menunggu,Diproses,Disetujui,Revisi,Ditolak,Sudah Dihubungi,Sudah Pasang,Batal'],
+            'return_tab' => ['nullable', 'in:dashboard,pendaftar'],
         ]);
 
         $pendaftaran->update([
@@ -25,8 +26,10 @@ class RegistrationAdminController extends Controller
         ]);
         ActivityLogger::record("Mengubah status pendaftar {$pendaftaran->nama_pelanggan} menjadi \"{$validated['status']}\"", null, 'pendaftaran');
 
+        $returnTab = $validated['return_tab'] ?? 'pendaftar';
+
         return redirect()
-            ->route('admin.index', ['tab' => 'pendaftar'])
+            ->route('admin.index', ['tab' => $returnTab, 'detail' => $pendaftaran->id])
             ->with('admin_alert', "Status pendaftar {$pendaftaran->nama_pelanggan} diperbarui menjadi {$validated['status']}.");
     }
 
@@ -37,7 +40,7 @@ class RegistrationAdminController extends Controller
             'hp' => ['required', 'string', 'max:30'],
             'area' => ['required', 'string', 'max:150'],
             'paket' => ['required', 'string', 'max:200'],
-            'status' => ['required', 'in:Baru,Sudah Dihubungi,Sudah Pasang,Batal'],
+            'status' => ['required', 'in:Baru,Menunggu,Diproses,Disetujui,Revisi,Ditolak,Sudah Dihubungi,Sudah Pasang,Batal'],
             'alamat' => ['required', 'string', 'max:1000'],
         ]);
 

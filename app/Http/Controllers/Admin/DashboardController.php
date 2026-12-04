@@ -53,6 +53,11 @@ class DashboardController extends Controller
         $topArea = $areaCounts->count() ? ($areaCounts->keys()->first() . ' (' . $areaCounts->first() . ')') : '-';
 
         $newRegCount = $allRegs->where('status_pendaftaran', 'Baru')->count();
+        $menungguCount = $allRegs->whereIn('status_pendaftaran', ['Menunggu', 'Menunggu Verifikasi'])->count();
+        $diprosesCount = $allRegs->whereIn('status_pendaftaran', ['Diproses', 'Sudah Dihubungi'])->count();
+        $disetujuiCount = $allRegs->whereIn('status_pendaftaran', ['Disetujui', 'Sudah Pasang'])->count();
+        $revisiCount = $allRegs->whereIn('status_pendaftaran', ['Revisi', 'Perlu Revisi'])->count();
+        $recentRegs = $allRegs->take(5);
         $unreadChatCount = RiwayatChat::where('sudah_dibalas', false)->count();
 
         // Chart data
@@ -99,7 +104,12 @@ class DashboardController extends Controller
         }
         $registrations = $regsQuery->paginate(10)->withQueryString();
 
-        $detailReg = $request->filled('detail') ? Pendaftaran::with('paketLayanan')->find($request->query('detail')) : null;
+        $detailReg = null;
+        if ($request->filled('detail')) {
+            $detailReg = Pendaftaran::with('paketLayanan')->find($request->query('detail'));
+        } elseif ($activeTab === 'dashboard' && ! $request->boolean('close_detail')) {
+            $detailReg = $allRegs->first();
+        }
         $editingReg = $request->filled('edit') ? Pendaftaran::find($request->query('edit')) : null;
 
         return view('admin.dashboard', [
@@ -113,6 +123,11 @@ class DashboardController extends Controller
             'topPaket' => $topPaket,
             'topArea' => $topArea,
             'newRegCount' => $newRegCount,
+            'menungguCount' => $menungguCount,
+            'diprosesCount' => $diprosesCount,
+            'disetujuiCount' => $disetujuiCount,
+            'revisiCount' => $revisiCount,
+            'recentRegs' => $recentRegs,
             'unreadChatCount' => $unreadChatCount,
             'periodBuckets' => $periodBuckets,
             'periodCounts' => $periodCounts,

@@ -56,7 +56,7 @@
     </div>
 
     {{-- Paket & Harga --}}
-    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+    <div id="paket-section" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <h2 class="text-lg font-extrabold text-navy">Edit Paket &amp; Harga</h2>
         <form method="POST" action="{{ route('admin.website.packages.update') }}" class="space-y-3">
             @csrf
@@ -102,7 +102,7 @@
     </div>
 
     {{-- Area Coverage --}}
-    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+    <div id="area-section" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <h2 class="text-lg font-extrabold text-navy">Edit Area Coverage</h2>
         <div class="flex flex-wrap gap-2">
             @foreach($areas as $ar)
