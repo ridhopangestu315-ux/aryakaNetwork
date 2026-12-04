@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-navy: #0B192C;
+  --color-navy-dark: #071220;
+  --color-navy-soft: #13294B;
+  --color-brand-blue: #2563EB;
+  --color-brand-blue-dark: #1D4ED8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #0B192C;
+    background-color: #FFFFFF;
+  }
+
+  html.dark {
+    color: #F1F5F9;
+    background-color: #071220;
+  }
+
+  :focus-visible {
+    outline: 3px solid #60A5FA;
+    outline-offset: 3px;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #FFFFFF;
+    color: #0B192C;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark body {
+    background-color: #071220;
+    color: #F1F5F9;
+  }
+}
+
+.bg-navy { background-color: #0B192C; }
+.bg-navy-dark { background-color: #071220; }
+.bg-navy-soft { background-color: #13294B; }
+.bg-brand-blue { background-color: #2563EB; }
+.hover\:bg-brand-blue-dark:hover { background-color: #1D4ED8; }
+.hover\:bg-navy-soft:hover { background-color: #13294B; }
+.text-navy { color: #0B192C; }
+.text-brand-blue { color: #2563EB; }
+.border-navy { border-color: #0B192C; }
+.border-brand-blue { border-color: #2563EB; }
+
+/* Subtle architectural grid for Hero section */
+.hero-grid-pattern {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.22), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(37, 99, 235, 0.14), transparent 40%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+.hero-wave {
+  background:
+    radial-gradient(80% 110% at 100% 0%, transparent 52%, rgba(37, 99, 235, .58) 52.5%, transparent 53%),
+    radial-gradient(75% 100% at 100% 25%, transparent 54%, rgba(14, 102, 255, .38) 54.5%, transparent 55%),
+    radial-gradient(circle at 0% 100%, rgba(13, 90, 205, .8), transparent 28%),
+    linear-gradient(115deg, #06172d 0%, #0b2a54 57%, #071a35 100%);
+}
+
+.surface-glow {
+  background: radial-gradient(circle at 50% 0%, #e8f2ff 0%, #fff 60%);
+}
+
+html.dark .surface-glow {
+  background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.14) 0%, #071220 60%);
+}
+
+@media (width < 64rem) {
+  .support-widgets {
+    --edge-right: max(1rem, env(safe-area-inset-right));
+    --edge-left: max(1rem, env(safe-area-inset-left));
+    --edge-bottom: max(1rem, env(safe-area-inset-bottom));
+    right: var(--edge-right);
+    bottom: var(--edge-bottom);
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .support-widgets[data-docked="true"] {
+    position: static;
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .support-chat {
+    position: fixed;
+    z-index: 40;
+    right: var(--edge-right);
+    bottom: calc(var(--edge-bottom) + 3.5rem);
+    width: min(24rem, calc(100% - var(--edge-left) - var(--edge-right)));
+    max-height: calc(100dvh - var(--edge-bottom) - 4.5rem - env(safe-area-inset-top));
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+}
+
+@media (width < 48rem) {
+  .support-widgets[data-docked="true"] {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
+/* Custom subtle scrollbars for admin tabs & chat */
+.thin-scrollbar::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+html.dark .thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[x-cloak] {
+  display: none !important;
+}
